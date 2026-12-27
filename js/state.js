@@ -30,7 +30,7 @@
   const MULTI_KEYS = new Set(["month", "region", "province", "deptGroup"]);
 
   let state = {
-    activeModule: "dataControl",
+    activeModule: "overview",
     activeMappingTab: "province_region",
     filters: cloneDefaultFilters(),
     actionStatuses: loadActionStatuses()
