@@ -39,48 +39,11 @@
     <script src="js/app.js" defer></script>
   </head>
   <body>
-    <header class="top-header">
-      <div class="header-left">
-        <button
-          type="button"
-          class="menu-toggle-btn"
-          id="menu-toggle-btn"
-          aria-label="Mở menu điều hướng"
-        >
-          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
-            <line x1="3" y1="6" x2="21" y2="6" />
-            <line x1="3" y1="12" x2="21" y2="12" />
-            <line x1="3" y1="18" x2="21" y2="18" />
-          </svg>
-        </button>
-        <div class="brand-mark">TĐMX</div>
-        <div class="brand-text">
-          <h1>AI Data Center — DV Bảo Dưỡng Định Kỳ</h1>
-          <p>Quản trị Dữ liệu &amp; Báo cáo Kết quả Mapping (02_DATA_PROCESSED)</p>
-        </div>
-      </div>
-
-      <div class="header-right">
-        <span class="header-pill hide-mobile" id="header-data-status">
-          <span class="dot-live"></span>
-          Đang kết nối 02_DATA_PROCESSED...
-        </span>
-        <button type="button" class="btn btn-sm btn-primary" id="btn-refresh-data">
-          Làm mới dữ liệu
-        </button>
-      </div>
-    </header>
-
     <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
 
     <div class="app-shell">
       <aside class="sidebar" id="sidebar">
         <nav id="sidebar-nav" aria-label="Điều hướng các module"></nav>
-        <div class="sidebar-footer">
-          <div><strong>TĐMX Data Center</strong></div>
-          <div>Nguồn: 02_DATA_PROCESSED</div>
-          <div>Chỉ đọc dữ liệu đã xử lý</div>
-        </div>
       </aside>
 
       <main class="main-content">
