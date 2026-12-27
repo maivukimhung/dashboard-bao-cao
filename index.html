@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AI Data Center — DV Bảo Dưỡng Định Kỳ (TĐMX)</title>
+
+    <!-- CSS theo cau truc tach biet de bao tri -->
+    <link rel="stylesheet" href="css/variables.css" />
+    <link rel="stylesheet" href="css/layout.css" />
+    <link rel="stylesheet" href="css/components.css" />
+
+    <!-- Chart.js Offline Local Bundle -->
+    <script src="libs/chart.umd.min.js" defer></script>
+
+    <!-- Real Processed Data (xuat tu 02_DATA_PROCESSED, khong hardcode/gia lap) & Core Engine -->
+    <script src="js/processedData.js" defer></script>
+    <script src="js/config.js" defer></script>
+    <script src="js/state.js" defer></script>
+    <script src="js/dataEngine.js" defer></script>
+    <script src="js/charts.js" defer></script>
+    <script src="js/tables.js" defer></script>
+
+    <!-- Cac Module hien thi du lieu thuc te -->
+    <script src="js/modules/dataControl.js" defer></script>
+    <script src="js/modules/overview.js" defer></script>
+    <script src="js/modules/quality.js" defer></script>
+    <script src="js/modules/volume.js" defer></script>
+    <script src="js/modules/unitPrice.js" defer></script>
+    <script src="js/modules/cost.js" defer></script>
+    <script src="js/modules/revenue.js" defer></script>
+    <script src="js/modules/lntt.js" defer></script>
+    <script src="js/modules/crossSell.js" defer></script>
+    <script src="js/modules/staff.js" defer></script>
+    <script src="js/modules/province.js" defer></script>
+    <script src="js/modules/actions.js" defer></script>
+
+    <!-- Bootstrapper -->
+    <script src="js/app.js" defer></script>
+  </head>
+  <body>
+    <header class="top-header">
+      <div class="header-left">
+        <button
+          type="button"
+          class="menu-toggle-btn"
+          id="menu-toggle-btn"
+          aria-label="Mở menu điều hướng"
+        >
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="3" y1="6" x2="21" y2="6" />
+            <line x1="3" y1="12" x2="21" y2="12" />
+            <line x1="3" y1="18" x2="21" y2="18" />
+          </svg>
+        </button>
+        <div class="brand-mark">TĐMX</div>
+        <div class="brand-text">
+          <h1>AI Data Center — DV Bảo Dưỡng Định Kỳ</h1>
+          <p>Quản trị Dữ liệu &amp; Báo cáo Kết quả Mapping (02_DATA_PROCESSED)</p>
+        </div>
+      </div>
+
+      <div class="header-right">
+        <span class="header-pill hide-mobile" id="header-data-status">
+          <span class="dot-live"></span>
+          Đang kết nối 02_DATA_PROCESSED...
+        </span>
+        <button type="button" class="btn btn-sm btn-primary" id="btn-refresh-data">
+          Làm mới dữ liệu
+        </button>
+      </div>
+    </header>
+
+    <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
+
+    <div class="app-shell">
+      <aside class="sidebar" id="sidebar">
+        <nav id="sidebar-nav" aria-label="Điều hướng các module"></nav>
+        <div class="sidebar-footer">
+          <div><strong>TĐMX Data Center</strong></div>
+          <div>Nguồn: 02_DATA_PROCESSED</div>
+          <div>Chỉ đọc dữ liệu đã xử lý</div>
+        </div>
+      </aside>
+
+      <main class="main-content">
+        <section class="filter-bar" aria-label="Bộ lọc dữ liệu toàn cục">
+          <div class="filter-group">
+            <label for="filter-year">Năm</label>
+            <select id="filter-year" class="filter-select"></select>
+          </div>
+          <div class="filter-group">
+            <label for="filter-month">Tháng</label>
+            <div id="filter-month" class="multi-select" data-filter="month"></div>
+          </div>
+          <div class="filter-group">
+            <label for="filter-region">Vùng</label>
+            <div id="filter-region" class="multi-select" data-filter="region"></div>
+          </div>
+          <div class="filter-group">
+            <label for="filter-province">Tỉnh / Thành phố</label>
+            <div id="filter-province" class="multi-select" data-filter="province"></div>
+          </div>
+          <div class="filter-group">
+            <label for="filter-dept-group">Group phòng ban</label>
+            <div id="filter-dept-group" class="multi-select" data-filter="deptGroup"></div>
+          </div>
+          <div class="filter-actions">
+            <button type="button" class="btn" id="btn-region-mode" data-mode="old" title="Chuyển đổi giữa Vùng cũ và Vùng mới">Vùng cũ</button>
+            <button type="button" class="btn" id="btn-reset-filters">Đặt lại bộ lọc</button>
+          </div>
+        </section>
+
+        <section class="module-header">
+          <div class="module-title-wrap">
+            <h2 id="module-title">Dữ liệu &amp; Mapping</h2>
+            <p id="module-desc">Đang nạp dữ liệu thực tế từ 02_DATA_PROCESSED...</p>
+          </div>
+          <div class="scope-summary" id="scope-summary">Toàn bộ dữ liệu</div>
+        </section>
+
+        <section id="module-root" aria-live="polite"></section>
+      </main>
+    </div>
+  </body>
+</html>
