@@ -11,7 +11,8 @@
     DATA_VERSION: "Dữ liệu thực tế ETL",
 
     MODULES: [
-      { id: "overview", label: "Tổng quan", icon: "grid", desc: "Toàn cảnh Sản lượng, Doanh thu, Chi phí & %LNTT" }
+      { id: "overview", label: "Tổng quan", icon: "grid", desc: "Toàn cảnh Sản lượng, Doanh thu, Chi phí & %LNTT" },
+      { id: "products", label: "Sản phẩm", icon: "layers", desc: "Phân tích Sản lượng, Doanh thu, Chi phí & LNTT theo Loại ghi nhận & Nhóm sản phẩm" }
       // { id: "volume", label: "Sản lượng", icon: "layers", desc: "Sản lượng thực tế ghi nhận theo nhóm dịch vụ & chi tiết vận đơn" },
       // { id: "revenue", label: "Doanh thu", icon: "trending", desc: "Doanh thu ghi nhận BDĐK vs Khách lẻ theo Tỉnh, Vùng & Nhóm dịch vụ" },
       // { id: "cost", label: "Chi phí", icon: "wallet", desc: "Chi phí / Giá vốn theo từng nhóm dịch vụ & sản phẩm" },

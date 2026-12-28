@@ -236,6 +236,7 @@
   }
 
   TDMX.ENGINE = {
+    filterCube,
     hasData() {
       return Boolean(real() && real().meta);
     },
