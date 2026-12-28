@@ -383,16 +383,26 @@
     bindGlobalEvents();
     TDMX.STATE.subscribe(() => renderCurrentView());
 
+    // Render ngay neu da co du lieu tu processedData.js
+    if (global.TDMX_REAL_DATA) {
+      renderCurrentView();
+    }
+
     // Neu dang chay tren HTTP server, uu tien fetch JSON moi nhat tu 02_DATA_PROCESSED
     if (global.location.protocol === "http:" || global.location.protocol === "https:") {
       fetch(`../02_DATA_PROCESSED/tms_dashboard_data.json?t=${Date.now()}`, { cache: "no-store" })
         .then((r) => (r.ok ? r.json() : null))
         .then((json) => {
-          if (json) global.TDMX_REAL_DATA = json;
+          if (json) {
+            global.TDMX_REAL_DATA = json;
+            renderCurrentView();
+          }
         })
         .catch(() => {})
-        .finally(() => renderCurrentView());
-    } else {
+        .finally(() => {
+          if (!global.TDMX_REAL_DATA) renderCurrentView();
+        });
+    } else if (!global.TDMX_REAL_DATA) {
       renderCurrentView();
     }
   });
