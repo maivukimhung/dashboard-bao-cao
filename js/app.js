@@ -406,4 +406,8 @@
       renderCurrentView();
     }
   });
+
+  global.addEventListener("load", () => {
+    if (global.TDMX_REAL_DATA) renderCurrentView();
+  });
 })(window);
