@@ -7,7 +7,18 @@
   const TDMX = (global.TDMX = global.TDMX || {});
 
   function real() {
-    return global.TDMX_REAL_DATA || null;
+    const d = global.TDMX_REAL_DATA || null;
+    if (d && d.cube_cols && Array.isArray(d.cube) && d.cube.length > 0 && Array.isArray(d.cube[0])) {
+      const cols = d.cube_cols;
+      const n = cols.length;
+      d.cube = d.cube.map((arr) => {
+        const obj = {};
+        for (let i = 0; i < n; i++) obj[cols[i]] = arr[i];
+        return obj;
+      });
+      delete d.cube_cols;
+    }
+    return d;
   }
 
   function safeDiv(num, den, mult = 1) {
