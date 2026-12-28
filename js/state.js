@@ -8,6 +8,8 @@
   const DEFAULT_FILTERS = {
     year: "ALL",
     month: [],
+    dateFrom: "",
+    dateTo: "",
     region: [],
     province: [],
     deptGroup: [],
@@ -19,6 +21,8 @@
     return {
       year: DEFAULT_FILTERS.year,
       month: [],
+      dateFrom: "",
+      dateTo: "",
       region: [],
       province: [],
       deptGroup: [],

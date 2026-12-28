@@ -45,6 +45,8 @@
 
     const y = filters.year;
     const m = options.ignoreMonth ? [] : filters.month;
+    const df = filters.dateFrom || "";
+    const dt = filters.dateTo || "";
     const r = filters.region;
     const p = filters.province;
     const dg = filters.deptGroup;
@@ -57,6 +59,11 @@
       const row = d.cube[i];
       if (y !== "ALL" && row.year !== Number(y)) continue;
       if (!matchesFilter(m, row.month)) continue;
+      if ((df || dt) && row.date) {
+        const day = Number(row.date.slice(8, 10));
+        if (df && day < Number(df)) continue;
+        if (dt && day > Number(dt)) continue;
+      }
       if (!matchesFilter(dg, row.group_pb)) continue;
       if (!matchesFilter(pg, row.group_sp)) continue;
 

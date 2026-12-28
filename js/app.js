@@ -129,6 +129,19 @@
   function populateFilters(filters) {
     const opts = TDMX.ENGINE.getFilterOptions(filters);
     const selYear = document.getElementById("filter-year");
+    const inpDateFrom = document.getElementById("filter-date-from");
+    const inpDateTo = document.getElementById("filter-date-to");
+    const dayOpts = ['<option value="">Tất cả</option>']
+      .concat(Array.from({ length: 31 }, (_, i) => `<option value="${i + 1}">Ngày ${i + 1}</option>`))
+      .join("");
+    if (inpDateFrom) {
+      inpDateFrom.innerHTML = dayOpts;
+      inpDateFrom.value = filters.dateFrom || "";
+    }
+    if (inpDateTo) {
+      inpDateTo.innerHTML = dayOpts;
+      inpDateTo.value = filters.dateTo || "";
+    }
     const selProdGroup = document.getElementById("filter-product-group");
 
     if (selYear) {
@@ -326,6 +339,12 @@
   function bindGlobalEvents() {
     document.getElementById("filter-year")?.addEventListener("change", (e) => {
       TDMX.STATE.setFilter("year", e.target.value);
+    });
+    document.getElementById("filter-date-from")?.addEventListener("change", (e) => {
+      TDMX.STATE.setFilter("dateFrom", e.target.value);
+    });
+    document.getElementById("filter-date-to")?.addEventListener("change", (e) => {
+      TDMX.STATE.setFilter("dateTo", e.target.value);
     });
     document.addEventListener("click", () => {
       document.querySelectorAll(".multi-select.open").forEach((el) => el.classList.remove("open"));
