@@ -113,6 +113,7 @@
     let bddkRevenue = 0;
     let khachLeRevenue = 0;
     let csOrders = 0;
+    let bddkOrders = 0;
     let onTimeRows = 0;
     let completedRows = 0;
     const distinctMonths = new Set();
@@ -132,6 +133,7 @@
 
       if (r.loai_ghi_nhan === "BDĐK") {
         bddkRows += r.rows;
+        bddkOrders += r.orders !== undefined ? r.orders : r.rows;
         bddkQty += r.qty;
         bddkRevenue += r.rev;
         bddkCost += Number(r.cost) || 0;
@@ -186,7 +188,7 @@
 
       // Ban kem / Khach le (ap dung toi da 1 don/van don tai 2.TDMX)
       crossSellOrders: csOrders,
-      crossSellRate: safeDiv(csOrders, tinhRows, 100),
+      crossSellRate: safeDiv(csOrders, bddkOrders, 100),
       crossSellShare: safeDiv(khachLeRevenue, totalRevenue, 100),
       avgCrossSellTicket: safeDiv(khachLeRevenue, csOrders),
 

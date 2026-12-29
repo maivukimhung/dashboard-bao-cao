@@ -59,12 +59,25 @@
     let totQty = 0, totRev = 0, totCost = 0;
     let bddkQty = 0, klQty = 0, bddkOrd = 0, klOrd = 0;
     const byMonth = new Map();
+    const byDept = new Map();
+    const byGroupCs = new Map();
     for (let i = 0; i < rows.length; i++) {
       const r = rows[i];
       if (r.flag !== "TÍNH") continue;
       const q = Number(r.qty || 0);
       const o = Number(r.orders !== undefined ? r.orders : r.rows || 0);
+      const cs = Number(r.cs_orders !== undefined ? r.cs_orders : (r.loai_ghi_nhan === "KHÁCH LẺ" ? r.rows : 0));
       const mo = Number(r.month || 0);
+      const pb = r.group_pb || "CHƯA MAPPING";
+      const gsp = r.group_sp || "KHÁC";
+      byDept.set(pb, (byDept.get(pb) || 0) + o);
+      let gc = byGroupCs.get(gsp);
+      if (!gc) {
+        gc = { grp: gsp, bddkOrd: 0, csOrd: 0 };
+        byGroupCs.set(gsp, gc);
+      }
+      gc.bddkOrd += Number(r.bddk_worker_orders || 0);
+      gc.csOrd += cs;
       let mb = byMonth.get(mo);
       if (!mb) {
         mb = { bOrd: 0, kOrd: 0, bQty: 0, kQty: 0 };
@@ -119,6 +132,22 @@
       .map((o) => `<option value="${o.v}" ${curGroup === o.v ? "selected" : ""}>${o.l}</option>`)
       .join("");
 
+    const csGroupsList = ["VSML", "TLLN", "VSMG", "VSK"]
+      .filter((g) => byGroupCs.has(g))
+      .map((g) => byGroupCs.get(g));
+    const totCsBddkOrd = csGroupsList.reduce((s, gc) => s + gc.bddkOrd, 0);
+    const totCsOrd = csGroupsList.reduce((s, gc) => s + gc.csOrd, 0);
+    const totCsRate = totCsBddkOrd > 0 ? ((totCsOrd / totCsBddkOrd) * 100).toFixed(1) : "0.0";
+    const csTotalRow = csGroupsList.length > 0
+      ? `<tr style="background:rgba(59,130,246,0.14); border-bottom:2px solid rgba(148,163,184,0.35); font-weight:700;"><td>Tổng</td><td style="text-align:right">${fmtNum(Math.round(totCsBddkOrd))}</td><td style="text-align:right">${fmtNum(Math.round(totCsOrd))}</td><td style="text-align:right">${totCsRate}%</td></tr>`
+      : "";
+    const csGroupRows = csTotalRow + csGroupsList
+      .map((gc) => {
+        const rate = gc.bddkOrd > 0 ? ((gc.csOrd / gc.bddkOrd) * 100).toFixed(1) : "0.0";
+        return `<tr><td><strong>${gc.grp}</strong></td><td style="text-align:right">${fmtNum(Math.round(gc.bddkOrd))}</td><td style="text-align:right">${fmtNum(Math.round(gc.csOrd))}</td><td style="text-align:right">${rate}%</td></tr>`;
+      })
+      .join("");
+
     container.innerHTML = `
       <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(280px, 1fr)); gap:16px; margin-bottom:16px;">
         <div class="card">
@@ -142,6 +171,38 @@
           <div style="height:200px; padding:8px 16px 16px;">
             <canvas id="chart-products-qty"></canvas>
           </div>
+        </div>
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h3>Phòng ban tạo đơn</h3>
+              <p class="muted">Số đơn hàng theo Group phòng ban</p>
+            </div>
+          </div>
+          <div style="height:200px; padding:8px 16px 16px;">
+            <canvas id="chart-products-dept"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-bottom:16px;">
+        <div class="card-header">
+          <div>
+            <h3>Đơn hàng Bán kèm theo Nhóm</h3>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Nhóm</th>
+                <th style="text-align:right">Đơn Thợ BDĐK thực hiện</th>
+                <th style="text-align:right">Bán kèm</th>
+                <th style="text-align:right">Tỷ lệ Bán kèm / BDĐK</th>
+              </tr>
+            </thead>
+            <tbody>${csGroupRows || '<tr><td colspan="4" style="text-align:center">Không có dữ liệu.</td></tr>'}</tbody>
+          </table>
         </div>
       </div>
 
@@ -219,6 +280,18 @@
             ]
           },
           options: { responsive: true, maintainAspectRatio: false }
+        });
+      }
+      const c3 = document.getElementById("chart-products-dept");
+      if (c3) {
+        const deptSorted = Array.from(byDept.entries()).sort((a, b) => b[1] - a[1]);
+        new global.Chart(c3.getContext("2d"), {
+          type: "bar",
+          data: {
+            labels: deptSorted.map((d) => d[0]),
+            datasets: [{ label: "Đơn hàng", data: deptSorted.map((d) => Math.round(d[1])), backgroundColor: "#0ea5e9", borderRadius: 4 }]
+          },
+          options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
         });
       }
     }
