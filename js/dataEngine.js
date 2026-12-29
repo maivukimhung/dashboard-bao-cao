@@ -397,7 +397,7 @@
     },
 
     getMonthlyTrend(filters) {
-      const rows = filterCube(filters, { ignoreMonth: true });
+      const rows = filterCube(filters);
       const grouped = groupBy(rows, (r) => `${r.year}-${String(r.month).padStart(2, "0")}`);
       return [...grouped.keys()]
         .sort()

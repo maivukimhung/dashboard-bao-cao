@@ -82,12 +82,27 @@
       })
       .join("");
 
+    const curGroup = filters.productGroup || "ALL";
+    const groupOpts = [
+      { v: "ALL", l: "Tất cả nhóm" },
+      { v: "VSML", l: "VSML" },
+      { v: "TLLN", l: "TLLN" },
+      { v: "VSMG", l: "VSMG" },
+      { v: "VSK", l: "VSK" }
+    ]
+      .map((o) => `<option value="${o.v}" ${curGroup === o.v ? "selected" : ""}>${o.l}</option>`)
+      .join("");
+
     container.innerHTML = `
       <div class="card">
-        <div class="card-header">
+        <div class="card-header" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
           <div>
             <h3>Chi tiết Sản phẩm theo Loại ghi nhận &amp; Nhóm</h3>
             <p class="muted">Sử dụng bộ lọc toàn cục phía trên (Năm, Tháng, Từ ngày – Đến ngày, Vùng, Tỉnh, Group phòng ban)</p>
+          </div>
+          <div class="filter-group" style="min-width:160px;">
+            <label for="products-group-filter">Nhóm sản phẩm</label>
+            <select id="products-group-filter" class="filter-select">${groupOpts}</select>
           </div>
         </div>
         <div class="table-wrap">
@@ -120,6 +135,10 @@
         </div>
       </div>
     `;
+
+    document.getElementById("products-group-filter")?.addEventListener("change", (e) => {
+      TDMX.STATE.setFilter("productGroup", e.target.value);
+    });
   }
 
   TDMX.MODULES.products = { render };
