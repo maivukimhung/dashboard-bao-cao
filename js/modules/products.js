@@ -61,6 +61,7 @@
     const byMonth = new Map();
     const byDept = new Map();
     const byGroupCs = new Map();
+    const byRegionCs = new Map();
     for (let i = 0; i < rows.length; i++) {
       const r = rows[i];
       if (r.flag !== "TÍNH") continue;
@@ -70,6 +71,7 @@
       const mo = Number(r.month || 0);
       const pb = r.group_pb || "CHƯA MAPPING";
       const gsp = r.group_sp || "KHÁC";
+      const vung = r.vung || "CHƯA MAPPING";
       byDept.set(pb, (byDept.get(pb) || 0) + o);
       let gc = byGroupCs.get(gsp);
       if (!gc) {
@@ -78,6 +80,13 @@
       }
       gc.bddkOrd += Number(r.bddk_worker_orders || 0);
       gc.csOrd += cs;
+      let rc = byRegionCs.get(vung);
+      if (!rc) {
+        rc = { vung, bddkOrd: 0, csOrd: 0 };
+        byRegionCs.set(vung, rc);
+      }
+      rc.bddkOrd += Number(r.bddk_worker_orders || 0);
+      rc.csOrd += cs;
       let mb = byMonth.get(mo);
       if (!mb) {
         mb = { bOrd: 0, kOrd: 0, bQty: 0, kQty: 0 };
@@ -148,6 +157,28 @@
       })
       .join("");
 
+    const csRegionsList = Array.from(byRegionCs.values())
+      .sort((a, b) => {
+        const na = (String(a.vung).match(/\d+/) || [])[0];
+        const nb = (String(b.vung).match(/\d+/) || [])[0];
+        if (na && nb) return Number(na) - Number(nb);
+        if (na) return -1;
+        if (nb) return 1;
+        return String(a.vung).localeCompare(String(b.vung), "vi");
+      });
+    const totCsRegBddkOrd = csRegionsList.reduce((s, rc) => s + rc.bddkOrd, 0);
+    const totCsRegOrd = csRegionsList.reduce((s, rc) => s + rc.csOrd, 0);
+    const totCsRegRate = totCsRegBddkOrd > 0 ? ((totCsRegOrd / totCsRegBddkOrd) * 100).toFixed(1) : "0.0";
+    const csRegionTotalRow = csRegionsList.length > 0
+      ? `<tr style="background:rgba(59,130,246,0.14); border-bottom:2px solid rgba(148,163,184,0.35); font-weight:700;"><td>Tổng</td><td style="text-align:right">${fmtNum(Math.round(totCsRegBddkOrd))}</td><td style="text-align:right">${fmtNum(Math.round(totCsRegOrd))}</td><td style="text-align:right">${totCsRegRate}%</td></tr>`
+      : "";
+    const csRegionRows = csRegionTotalRow + csRegionsList
+      .map((rc) => {
+        const rate = rc.bddkOrd > 0 ? ((rc.csOrd / rc.bddkOrd) * 100).toFixed(1) : "0.0";
+        return `<tr><td><strong>${rc.vung}</strong></td><td style="text-align:right">${fmtNum(Math.round(rc.bddkOrd))}</td><td style="text-align:right">${fmtNum(Math.round(rc.csOrd))}</td><td style="text-align:right">${rate}%</td></tr>`;
+      })
+      .join("");
+
     container.innerHTML = `
       <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(280px, 1fr)); gap:16px; margin-bottom:16px;">
         <div class="card">
@@ -202,6 +233,27 @@
               </tr>
             </thead>
             <tbody>${csGroupRows || '<tr><td colspan="4" style="text-align:center">Không có dữ liệu.</td></tr>'}</tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card" style="margin-bottom:16px;">
+        <div class="card-header">
+          <div>
+            <h3>Đơn hàng Bán kèm theo Vùng</h3>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Vùng</th>
+                <th style="text-align:right">Đơn Thợ BDĐK thực hiện</th>
+                <th style="text-align:right">Bán kèm</th>
+                <th style="text-align:right">Tỷ lệ Bán kèm / BDĐK</th>
+              </tr>
+            </thead>
+            <tbody>${csRegionRows || '<tr><td colspan="4" style="text-align:center">Không có dữ liệu.</td></tr>'}</tbody>
           </table>
         </div>
       </div>
