@@ -565,6 +565,7 @@ window.TDMX.MODULES = window.TDMX.MODULES || {};
             groupedServiceList.forEach(s => {
                 const color = s.name.includes("lọc nước") ? "#D97706" : (s.name.includes("nước nóng") ? "#10B981" : "#3B82F6");
                 s.products.forEach(p => {
+                    if (p.name === "TLLN" || p.name === "VSMNN" || p.name === "VSML") return;
                     prodFlat.push({ label: p.name, qty: p.qty, rev: p.rev, svcQty: s.qty, color });
                 });
             });
