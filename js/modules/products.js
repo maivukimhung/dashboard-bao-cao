@@ -180,6 +180,16 @@
       .join("");
 
     container.innerHTML = `
+      <style>
+        .card { border-radius: 12px; border: 1px solid rgba(59,130,246,0.2); box-shadow: 0 2px 10px rgba(0,0,0,0.08); transition: box-shadow 0.2s ease; }
+        .card:hover { box-shadow: 0 6px 20px rgba(0,0,0,0.14); }
+        .card-header h3 { font-size: 14px; font-weight: 700; letter-spacing: 0.01em; display: flex; align-items: center; gap: 8px; }
+        .card-header h3::before { content: ""; display: inline-block; width: 4px; height: 14px; border-radius: 2px; background: #3B82F6; }
+        .data-table { border-collapse: separate; border-spacing: 0; width: 100%; }
+        .data-table thead th { position: sticky; top: 0; z-index: 2; background: rgba(30, 64, 175, 0.12); font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.03em; padding: 10px 12px; border-bottom: 2px solid rgba(59,130,246,0.28); }
+        .data-table tbody td { padding: 9px 12px; font-variant-numeric: tabular-nums; border-bottom: 1px solid rgba(148,163,184,0.12); transition: background-color 0.15s ease; }
+        .data-table tbody tr:hover td { background: rgba(59,130,246,0.08); }
+      </style>
       <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(280px, 1fr)); gap:16px; margin-bottom:16px;">
         <div class="card">
           <div class="card-header">

@@ -144,6 +144,49 @@ window.TDMX.MODULES = window.TDMX.MODULES || {};
         });
         const monthSvcList = Array.from(byMonthSvc.values()).sort((a, b) => a.key.localeCompare(b.key));
 
+        const formatMoMBadge = (currVal, prevVal, prevLabel) => {
+            if (!prevLabel || prevVal <= 0) {
+                return `<span style="color:var(--text-secondary,#94a3b8);">Chưa đủ 2 tháng để so sánh MoM</span>`;
+            }
+            const pct = ((currVal - prevVal) / prevVal) * 100;
+            const up = pct >= 0;
+            const color = up ? "#10b981" : "#ef4444";
+            const arrow = up ? "▲" : "▼";
+            const sign = up ? "+" : "";
+            return `<span style="color:${color};font-weight:600;">${arrow} ${sign}${pct.toFixed(1)}%</span> <span style="color:var(--text-secondary,#94a3b8);">MoM (vs ${H.escapeHtml(prevLabel)})</span>`;
+        };
+
+        let currM = monthSvcList.length ? monthSvcList[monthSvcList.length - 1] : null;
+        let prevM = monthSvcList.length >= 2 ? monthSvcList[monthSvcList.length - 2] : null;
+
+        if (currM && !prevM) {
+            const [cy, cm] = currM.key.split("-").map(Number);
+            const py = cm === 1 ? cy - 1 : cy;
+            const pm = cm === 1 ? 12 : cm - 1;
+            const prevRows = filterPackageRows({
+                ...filters,
+                year: [py],
+                month: [pm],
+                dateFrom: null,
+                dateTo: null
+            });
+            if (prevRows.length) {
+                prevM = {
+                    key: `${py}-${String(pm).padStart(2, "0")}`,
+                    label: `T${pm}/${py}`,
+                    totalQty: prevRows.reduce((s, r) => s + (r.qty || 0), 0),
+                    totalRev: prevRows.reduce((s, r) => s + (r.rev || 0), 0)
+                };
+            }
+        }
+
+        const currAvgM = currM && currM.totalQty > 0 ? currM.totalRev / currM.totalQty : 0;
+        const prevAvgM = prevM && prevM.totalQty > 0 ? prevM.totalRev / prevM.totalQty : 0;
+
+        const qtyMoMHtml = formatMoMBadge(currM ? currM.totalQty : 0, prevM ? prevM.totalQty : 0, prevM ? prevM.label : null);
+        const revMoMHtml = formatMoMBadge(currM ? currM.totalRev : 0, prevM ? prevM.totalRev : 0, prevM ? prevM.label : null);
+        const avgMoMHtml = formatMoMBadge(currAvgM, prevAvgM, prevM ? prevM.label : null);
+
         // Group by Service -> Product (Tên sản phẩm gói dịch vụ)
         const normalizeProductName = (svc, prod) => {
             const sCode = shortService(svc).replace(/^Gói\s+/i, "");
@@ -239,7 +282,7 @@ window.TDMX.MODULES = window.TDMX.MODULES || {};
                         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#3B82F6" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path></svg>
                     </div>
                     <div class="bddk-kpi-val">${H.formatNumber(totalQty)}</div>
-                    <div class="bddk-kpi-sub">Đã kích hoạt, Hoàn tất & Chờ kích hoạt</div>
+                    <div class="bddk-kpi-sub">${qtyMoMHtml}</div>
                 </div>
                 <div class="bddk-kpi accent">
                     <div class="bddk-kpi-head">
@@ -247,7 +290,7 @@ window.TDMX.MODULES = window.TDMX.MODULES || {};
                         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#D97706" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"></line><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path></svg>
                     </div>
                     <div class="bddk-kpi-val">${H.formatCurrency(totalRev)}</div>
-                    <div class="bddk-kpi-sub">Giá trị thanh toán chứng nhận dịch vụ</div>
+                    <div class="bddk-kpi-sub">${revMoMHtml}</div>
                 </div>
                 <div class="bddk-kpi">
                     <div class="bddk-kpi-head">
@@ -263,7 +306,7 @@ window.TDMX.MODULES = window.TDMX.MODULES || {};
                         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#D97706" stroke-width="2"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"></polyline><polyline points="17 6 23 6 23 12"></polyline></svg>
                     </div>
                     <div class="bddk-kpi-val">${H.formatCurrency(avgRevPerUnit)}</div>
-                    <div class="bddk-kpi-sub">Doanh thu / Sản lượng</div>
+                    <div class="bddk-kpi-sub">${avgMoMHtml}</div>
                 </div>
             </div>
 
