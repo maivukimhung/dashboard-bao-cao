@@ -78,12 +78,17 @@
       })
       .join("");
 
+    const searchHtml = filterKey === "province"
+      ? `<div style="padding:6px 8px; border-bottom:1px solid rgba(148,163,184,0.25);"><input type="text" class="multi-select-search" placeholder="Tìm tỉnh/thành..." style="width:100%; box-sizing:border-box; padding:5px 8px; border:1px solid rgba(148,163,184,0.4); border-radius:6px; font-size:12px; background:transparent; color:inherit; outline:none;" /></div>`
+      : "";
+
     container.innerHTML = `
       <button type="button" class="multi-select-trigger" title="${triggerText}">
         <span class="multi-select-label">${triggerText}</span>
         <span class="multi-select-caret">▼</span>
       </button>
       <div class="multi-select-dropdown">
+        ${searchHtml}
         <div class="multi-select-actions">
           <button type="button" class="multi-select-action-btn" data-action="all">Tất cả</button>
           <button type="button" class="multi-select-action-btn" data-action="clear">Bỏ chọn</button>
@@ -96,12 +101,27 @@
       container.classList.add("open");
     }
 
+    const searchInput = container.querySelector(".multi-select-search");
+    if (searchInput) {
+      const norm = (s) => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d").replace(/Đ/g, "D").toLowerCase();
+      searchInput.addEventListener("input", () => {
+        const q = norm(searchInput.value.trim());
+        container.querySelectorAll(".multi-select-option").forEach((opt) => {
+          const txt = norm(opt.textContent);
+          opt.style.display = !q || txt.includes(q) ? "" : "none";
+        });
+      });
+    }
+
     const trigger = container.querySelector(".multi-select-trigger");
     trigger?.addEventListener("click", (e) => {
       e.stopPropagation();
       const isOpen = container.classList.contains("open");
       document.querySelectorAll(".multi-select.open").forEach((el) => el.classList.remove("open"));
-      if (!isOpen) container.classList.add("open");
+      if (!isOpen) {
+        container.classList.add("open");
+        if (searchInput) setTimeout(() => searchInput.focus(), 0);
+      }
     });
 
     const dropdown = container.querySelector(".multi-select-dropdown");
